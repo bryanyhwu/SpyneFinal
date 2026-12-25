@@ -7,10 +7,13 @@ import os
 import requests
 import io
 
+from dotenv import load_dotenv
+
+load_dotenv()
 app = FastAPI()
 
 # ElevenLabs API configuration
-ELEVENLABS_API_KEY = "Ap2_1039e172-f84f-4874-b905-a668796d765f"
+ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "")
 ELEVENLABS_VOICE_ID = "pNInz6obpgDQGcFmaJgB"  # Adam voice (default)
 ELEVENLABS_URL = f"https://api.elevenlabs.io/v1/text-to-speech/{ELEVENLABS_VOICE_ID}"
 
@@ -48,6 +51,9 @@ async def speak_text(request: dict):
         if not text:
             raise HTTPException(status_code=400, detail="Text is required")
         
+        if not ELEVENLABS_API_KEY:
+            raise HTTPException(status_code=503, detail="Speech is not configured")
+
         # Prepare request to ElevenLabs API
         headers = {
             "Accept": "audio/mpeg",
@@ -81,6 +87,8 @@ async def speak_text(request: dict):
                 detail=f"ElevenLabs API error: {response.text}"
             )
             
+    except HTTPException:
+        raise
     except requests.exceptions.RequestException as e:
         raise HTTPException(status_code=500, detail=f"Request error: {str(e)}")
     except Exception as e:

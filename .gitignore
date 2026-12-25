@@ -124,3 +124,13 @@ venv.bak/
 
 # Logs
 *.log
+
+# Local settings, session snapshots and desktop metadata
+.env.*
+!.env.example
+.Rhistory
+.DS_Store
+metrics.json
+metrics.json.backup
+metrics.json.*.tmp
+node_modules/
